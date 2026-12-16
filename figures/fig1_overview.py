@@ -252,7 +252,7 @@ for i, (what, levels, fig) in enumerate(man):
             x += 2.1 * MM
     t(xc + 62 * MM, yy, fig, 5.0, c=DARK)
 line(xc, yb0 + 34.2 * MM, 182 * MM, yb0 + 34.2 * MM, INK, 0.6)
-t(xc, yb0 + 38.0 * MM, "All other settings fixed; Fig. 7 summarizes every contrast.", 4.6, c=GREY)
+t(xc, yb0 + 38.0 * MM, "All other settings fixed; Fig. 6 summarizes every contrast.", 4.6, c=GREY)
 
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W / MM}mm" height="{H / MM}mm" viewBox="0 0 {W} {H}">'
        + "".join(els) + "</svg>")

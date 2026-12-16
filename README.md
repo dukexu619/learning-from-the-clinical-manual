@@ -28,15 +28,15 @@ manual + unlabelled data → teacher (VLM/LLM or executable rule) → pseudo-lab
 | `src/bench*_tests.py`, `src/bench*_fake_data.py` | Unit tests and synthetic end-to-end checks (no data needed) |
 | `slurm/` | SLURM job scripts and environment files used on the Snellius supercomputer |
 | `results/` | Aggregated results (`SUMMARY2.md`, `SUMMARY3.md`, `bench4/SUMMARY4.md` and JSON) — the source of every number in the paper |
-| `figures/` | Scripts that regenerate Figs. 2–7 and the Source Data file from `results/` |
+| `figures/` | Scripts that regenerate Figs. 2–6 and Supplementary Fig. 1 and the Source Data file from `results/` |
 
 ## Reproducing the figures (CPU, no data needed)
 
 ```bash
 pip install numpy matplotlib openpyxl
 cd figures
-python gen_nc_figs.py        # Figs. 2–7 from results/
-python update_figures.py     # Bench4 updates and final versions of Figs. 2–7
+python gen_nc_figs.py        # Figs. 2–6 and Supplementary Fig. 1 from results/
+python update_figures.py     # Bench4 updates and final versions
 python make_source_data.py   # Source_Data.xlsx
 ```
 

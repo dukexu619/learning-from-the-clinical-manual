@@ -17,6 +17,20 @@ def main():
     results = json.loads((HERE.parent / "results/bench4/summary4.json").read_text(encoding="utf-8"))
 
     def save(figure, name):
+        if name == "fig5_rare":                                  # PTB-XL panel -> Supplementary Fig. 1
+            for a in figure.axes[1:]:
+                a.remove()
+            ax = figure.axes[0]; p = ax.get_position()
+            ax.set_position([p.x0 + 0.08, p.y0, 0.62, p.height]); figure.set_size_inches(original.W * 0.75, 3.6)
+            for t_ in ax.texts:
+                if t_.get_text() == "a":
+                    t_.set_visible(False)
+            name = "supp_fig1_ptbxl_rare"
+            for out in (HERE / "figs_nc",):
+                figure.savefig(out / (name + ".pdf"), bbox_inches="tight")
+            figure.savefig(HERE / "figs_nc" / (name + ".png"), dpi=200, bbox_inches="tight")
+            original.plt.close(figure)
+            return
         if name == "fig2_main":
             # The original figure capped Medical-Abstracts at 100%.
             ratio_label, = (text for text in figure.axes[0].texts if text.get_text() == "100%")
@@ -240,11 +254,11 @@ def main():
     original.save = save
     original.fig2()
     original.fig4()
-    original.fig6()
     original.fig3()
     original.fig5()
     f7 = fig7(results)
-    save(f7, "fig7_interventions")
+    save(f7, "fig6_interventions")
+    save(fig5_transfer(results), "fig5_transfer")
 
 
 def fig7(results):
@@ -279,25 +293,34 @@ def fig7(results):
     ]
     fig = original.plt.figure(figsize=(original.W * 0.72, 4.6))
     ax = fig.add_axes([0.47, 0.08, 0.36, 0.88])
-    y = len(rows); ticks, labels = [], []
+    y = len(rows); ticks, labels = [], []; band = 0; gstart = None
     for name, v in rows:
         y -= 1
         if v is None:
+            if gstart is not None and band % 2 == 1:
+                ax.axhspan(y + 0.5, gstart + 0.5, color="#F4F4F6", zorder=0, lw=0)
+            band += 1; gstart = y
             ax.text(-1.27, y - 0.05, name, transform=ax.get_yaxis_transform(), ha="left", fontsize=6.2,
                     fontweight="bold", color=S.INK, va="center")
             continue
         d, c, metric = v
         ticks.append(y); labels.append(name)
         col = original.ZL if (c is None or c[0] > 0 or c[1] < 0) and d > 0 else (S.CLAY if c is not None and c[1] < 0 else S.GREY)
+        if c is not None and not (c[0] > 0 or c[1] < 0):
+            col = S.GREY
         if c is not None:
-            ax.plot(c, [y, y], color=col, lw=1.3, solid_capstyle="round", zorder=2)
-            ax.scatter(d, y, s=22, color=col, zorder=3)
+            ax.barh(y, d, height=0.56, color=col, alpha=0.9, zorder=2)
+            ax.plot(c, [y, y], color=S.INK, lw=0.7, zorder=3)
+            for e in c:
+                ax.plot([e, e], [y - 0.13, y + 0.13], color=S.INK, lw=0.7, zorder=3)
             txt = f"{d:+.3f} [{c[0]:+.3f}, {c[1]:+.3f}]"
         else:
-            ax.scatter(d, y, s=24, marker="D", facecolor="white", edgecolor=col, lw=1.0, zorder=3)
+            ax.barh(y, d, height=0.56, facecolor="white", edgecolor=col, hatch="//////", lw=0.6, zorder=2)
             txt = f"{d:+.3f}"
         ax.text(1.02, y, txt, transform=ax.get_yaxis_transform(), fontsize=5.4, va="center", color=S.INK)
         ax.text(1.50, y, metric, transform=ax.get_yaxis_transform(), fontsize=5.4, va="center", color=S.GREY)
+    if band % 2 == 1:
+        ax.axhspan(-0.7, gstart + 0.5, color="#F4F4F6", zorder=0, lw=0)
     ax.axvline(0, color=S.INK, lw=0.6)
     ax.set_yticks(ticks); ax.set_yticklabels(labels, fontsize=5.9)
     ax.set_ylim(-0.7, len(rows) - 0.3); ax.set_xlim(-0.08, 0.36)
@@ -305,6 +328,91 @@ def fig7(results):
     ax.text(1.02, len(rows) - 0.6, "Δ [95% CI]", transform=ax.get_yaxis_transform(), fontsize=5.4, color=S.GREY)
     ax.text(1.50, len(rows) - 0.6, "metric", transform=ax.get_yaxis_transform(), fontsize=5.4, color=S.GREY)
     S.despine(ax, grid_axis="x")
+    return fig
+
+
+def fig5_transfer(results):
+    """Fig. 5: what transfers - explicit criteria (a), measured vs learned representations (b), learned students (c)."""
+    S, D, plt = original.S, original.D, original.plt
+    ZL, SUP, ADD, ALT = original.ZL, original.SUP, original.ADD, original.ALT
+    fig = plt.figure(figsize=(original.W, 5.6))
+    # ---- a: Chapman rules
+    ax = fig.add_axes([0.17, 0.585, 0.40, 0.375])
+    codes = [("SBRAD", "sinus bradycardia"), ("STACH", "sinus tachycardia"), ("1AVB", "1st-degree AV block"),
+             ("LVH", "LV hypertrophy"), ("RBBB", "RBBB"), ("PVC", "premature ventricular\ncomplexes"),
+             ("AFIB", "atrial fibrillation"), ("WPW", "WPW (n=30)")]
+    y = np.arange(len(codes))[::-1]
+    for yi, (c, n) in zip(y, codes):
+        r = D.rare3("chapman", c)
+        ax.plot([min(r["rule"], r["all"], r["transfer"]), max(r["rule"], r["all"], r["transfer"])], [yi, yi], color=S.MIST, lw=3, zorder=1)
+        ax.scatter(r["all"], yi, marker="D", s=15, color=SUP, zorder=3, label="all local labels" if yi == y[0] else None)
+        ax.scatter(r["transfer"], yi, marker="s", s=15, color=ALT, zorder=3, label="trained on PTB-XL, transferred" if yi == y[0] else None)
+        ax.scatter(r["rule"], yi, s=28, color=ZL if c not in ("AFIB", "WPW") else S.CLAY, zorder=4,
+                   label="zero-label rule, unchanged" if yi == y[0] else None)
+        ax.text(1.005, yi, f"{r['n']:,}", va="center", fontsize=5.2, color=S.GREY, transform=ax.get_yaxis_transform())
+    ax.text(1.005, len(codes) - 0.45, "test\npositives", fontsize=5.0, color=S.GREY, transform=ax.get_yaxis_transform(), va="bottom")
+    ax.set_yticks(y); ax.set_yticklabels([n for _, n in codes], fontsize=5.8); ax.set_xlim(0.5, 1.0)
+    ax.set_xlabel("balanced accuracy (Chapman-Shaoxing/Ningbo, China)")
+    ax.legend(loc="upper left", fontsize=5.2, bbox_to_anchor=(-0.02, -0.17), ncol=3, columnspacing=0.8, frameon=False)
+    ax.set_title("Explicit criteria applied unchanged in a new country", loc="left", fontsize=6.3, fontweight="normal")
+    S.despine(ax, grid_axis="x"); original.tag(ax, "a", x=-0.42, y=1.02)
+    # ---- b: manual vs PhysioOmni representations
+    ax = fig.add_axes([0.70, 0.585, 0.27, 0.375])
+    meas = {"STACH", "SBRAD", "1AVB", "CRBBB", "RBBB", "PVC", "LVH"}
+    pts = [("PTB-XL", c, D.rare_ptbxl(c)["k10"][0], D.rare_ptbxl(c, "physioomni")["k10"][0])
+           for c in ["1AVB", "WPW", "CLBBB", "CRBBB", "LAFB", "LVH", "LMI", "ILMI"]]
+    pts += [("PTB-XL", c, D.rare3("ptbxl_rhythm", c)["k10"][0], D.rare3("ptbxl_rhythm", c, "physioomni")["k10"][0])
+            for c in ["AFIB", "SBRAD", "STACH", "PVC"]]
+    pts += [("Chapman", c, D.rare3("chapman", c)["k10"][0], D.rare3("chapman", c, "physioomni")["k10"][0])
+            for c in ["1AVB", "RBBB", "LVH", "WPW", "AFIB", "SBRAD", "STACH", "PVC"]]
+    ax.fill_between([0.45, 1.0], [0.45, 1.0], [0.45, 0.45], color="#EEF4F7", zorder=0)
+    ax.plot([0.45, 1.0], [0.45, 1.0], color=S.GREY, lw=0.6, ls=":")
+    for site, c, xm, yp in pts:
+        col = ZL if c in meas else S.CLAY
+        ax.scatter(xm, yp, s=15, marker="o" if site == "PTB-XL" else "s", color=col, alpha=0.9, zorder=3,
+                   edgecolor="white", linewidth=0.4)
+        if yp > xm:
+            ax.annotate(c, (xm, yp), xytext=(3, 2), textcoords="offset points", fontsize=4.9, color=col)
+    below = sum(yp < xm for _, _, xm, yp in pts)
+    ax.text(0.97, 0.47, f"manual features better\n({below} of {len(pts)} code–cohort pairs)", ha="right", va="bottom",
+            fontsize=5.0, color=ZL)
+    ax.set_xlim(0.45, 1.0); ax.set_ylim(0.45, 1.0)
+    ax.set_xlabel("manual measurements (balanced accuracy)"); ax.set_ylabel("PhysioOmni embeddings")
+    ax.set_title("Few-shot classifiers, k = 10 positives", loc="left", fontsize=6.3, fontweight="normal")
+    from matplotlib.lines import Line2D
+    h = [Line2D([], [], marker="o", ls="", color=ZL, ms=3.6, label="one measurement"),
+         Line2D([], [], marker="o", ls="", color=S.CLAY, ms=3.6, label="morphology"),
+         Line2D([], [], marker="o", ls="", color=S.GREY, ms=3.6, label="PTB-XL"),
+         Line2D([], [], marker="s", ls="", color=S.GREY, ms=3.6, label="Chapman")]
+    ax.legend(handles=h, loc="upper left", fontsize=4.9, frameon=False, handletextpad=0.2, borderaxespad=0.2)
+    S.despine(ax); original.tag(ax, "b", x=-0.30, y=1.02)
+    # ---- c: learned students across four external cohorts (grouped bars)
+    ext = [("Chapman-Shaoxing/Ningbo\nECG, AUROC", "chapman", D.ecg_external("PTB-XL", "sup")["auroc"][0], D.ecg_external("PTB-XL", "zl")["auroc"][0], (0.5, 1.0)),
+           ("Messidor-2 (France)\nretinopathy, QWK", "messidor", D.img_external("dr", "source", "sup")["metric"][0], D.img_external("dr", "source", "zl")["metric"][0], (0.0, 1.0)),
+           ("IDRiD (India)\nretinopathy, QWK", "idrid", D.img_external("dr", "source", "sup")["metric"][0], D.img_external("dr", "source", "zl")["metric"][0], (0.0, 1.0)),
+           ("ISIC 2019 (Spain, USA)\ndermoscopy, macro-F1", "isic", D.img_external("skin", "source", "sup")["metric"][0], D.img_external("skin", "source", "zl")["metric"][0], (0.0, 0.8))]
+    routes = [("sup", "supervised, unchanged", SUP, None), ("zl", "zero-label, unchanged", ZL, None),
+              ("adapt", "zero-label, adapted on site", ADD, None), ("local_zl", "site pseudo-labels only", "white", ADD)]
+    for k, (title, key, int_sup, int_zl, ylim) in enumerate(ext):
+        ax = fig.add_axes([0.07 + k * 0.235, 0.085, 0.18, 0.245])
+        r = results[key + " external"]
+        for j, (rk, lab, col, edge) in enumerate(routes):
+            m, sd = r[rk]["mean"], r[rk].get("sd", np.std(r[rk]["scores"], ddof=1))
+            ax.bar(j, m, width=0.72, color=col, edgecolor=edge or col, lw=0.7, label=lab if k == 0 else None, zorder=2)
+            ax.errorbar(j, m, yerr=sd, color=S.INK, lw=0.6, capsize=1.2, zorder=3)
+        ax.plot([-0.36, 0.36], [int_sup] * 2, color=S.INK, lw=1.0, zorder=4)
+        ax.plot([0.64, 1.36], [int_zl] * 2, color=S.INK, lw=1.0, zorder=4, label="same model, internal test" if k == 0 else None)
+        if key in ("messidor", "idrid"):
+            mg = D.img_external("dr", key, "teacher MedGemma")["metric"][0]
+            ax.axhline(mg, color=ALT, lw=0.7, ls="--", zorder=1, label="MedGemma (specialist)" if k == 1 else None)
+        ax.set_xticks([]); ax.set_ylim(*ylim); ax.set_title(title, loc="left", fontsize=5.8, fontweight="normal")
+        S.despine(ax)
+        if k == 0:
+            original.tag(ax, "c", x=-0.32, y=1.36)
+    h1, l1 = fig.axes[2].get_legend_handles_labels(); h2, l2 = fig.axes[3].get_legend_handles_labels()
+    fig.legend(h1 + h2, l1 + l2, loc="lower center", bbox_to_anchor=(0.5, -0.005), ncol=6, fontsize=5.2, frameon=False,
+               columnspacing=1.0, handlelength=1.4)
+    fig.text(0.07, 0.425, "Learned students across four external cohorts (no target labels used for training)", fontsize=6.3)
     return fig
 
 
