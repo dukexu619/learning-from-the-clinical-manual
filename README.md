@@ -19,7 +19,9 @@ manual + unlabelled data → teacher (VLM/LLM or executable rule) → pseudo-lab
 | `src/manual_rules.py`, `src/ecg_v2.py`, `src/signal_findings.py` | Executable ECG manual: median-beat measurements and guideline criteria (UDMI, Sokolow–Lyon, Cornell, rhythm rules) |
 | `src/sleep_mm.py`, `src/sleep_hmm.py` | Executable AASM sleep rule with EEG/EOG/EMG channel switches and stage-transition model |
 | `src/dr_vlm_teacher.py`, `src/skin_vlm_teacher.py`, `src/vlm2_teacher.py` | Vision–language teachers (retinopathy, dermoscopy) |
-| `src/llm_teacher.py`, `src/medabs_teacher.py`, `src/distill_student.py` | Clinical-text teachers and DistilBERT students |
+| `src/pubmed_rct_teacher.py`, `src/medabs_teacher.py` | Clinical-text teachers (PubMed 20k RCT sentence role, Medical-Abstracts disease category) |
+| `src/text_distilbert.py`, `src/pubmed_student.py`, `src/distill_student.py` | DistilBERT text students |
+| `src/llm_teacher.py` | Language-model sleep teacher on verbalised polysomnography cues |
 | `src/bench_common.py` | Shared students, training protocol (fixed budget, EMA), metrics and grouped bootstrap |
 | `src/bench*_prep.py`, `src/bench*_run.py`, `src/bench3_ext.py`, `src/bench*_rare.py`, `src/bench4.py` | Benchmark stages 1–4: caches and teachers, students, external cohorts, rare/rhythm codes, matched follow-up comparisons |
 | `src/bench*_collect.py` | Collectors producing the result tables in `results/` |
