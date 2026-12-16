@@ -19,10 +19,11 @@ pr, pa = E._pr_median_beat(ii, on, fs)
 print('on', on, 'off', off, 'qrs ms', (off - on) * 2, 'pr', pr, 'nbeats', len(rb))
 np.save('/tmp/strip.npy', strip); np.savez('/tmp/beat2.npz', ii=ii, on=on, off=off, pr=pr, fs=fs)
 
-# Example 30-s EEG/EOG epochs for Fig. 1 (Sleep-EDF SC4001, PhysioNet, ODC-By)
+np.save('/tmp/ecg00005.npy', x.T)                      # band-passed 12-lead record 00005 (Fig. 3d)
+
+# Example 30-s EEG/EOG epochs (Figs. 1, 4d): Sleep-EDF SC4001 (PhysioNet, ODC-By); N2 at 46,890 s, REM at 44,940 s
 import mne
-wfdb.dl_files('sleep-edfx', '/tmp/sedf', ['sleep-cassette/SC4001E0-PSG.edf', 'sleep-cassette/SC4001EC-Hypnogram.edf'])
+wfdb.dl_files('sleep-edfx', '/tmp/sedf', ['sleep-cassette/SC4001E0-PSG.edf'])
 raw = mne.io.read_raw_edf('/tmp/sedf/sleep-cassette/SC4001E0-PSG.edf', preload=True, verbose='error')
-out = {n: raw.copy().crop(t0, t0 + 30 - 0.01).get_data(picks=['EEG Fpz-Cz', 'EOG horizontal', 'EMG submental'])
-       for n, t0 in [('rem', 35970 + 330), ('n2', 30750 + 150), ('wake', 45660 + 120)]}
-np.savez('/tmp/sedf_epochs.npz', **out)
+ep = lambda t0: raw.copy().crop(t0, t0 + 30 - 0.01).get_data(picks=['EEG Fpz-Cz', 'EOG horizontal'])
+np.savez('/tmp/sedf_epochs2.npz', rem=ep(44940), n2=ep(46890))

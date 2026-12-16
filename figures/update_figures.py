@@ -96,14 +96,85 @@ def main():
             cax = figure.add_axes([pos.x0 + pos.width * 0.88, pos.y0, pos.width * 0.018, pos.height * 0.60])
             cb = figure.colorbar(im, cax=cax); cb.set_label("class F1", fontsize=5.6); cb.ax.tick_params(labelsize=5.2, length=2)
             cb.outline.set_visible(False)
-        if name in ("fig3_perception", "fig5_rare"):
-            extra = 2.3 if name == "fig3_perception" else 3.0
+        if name in ("fig3_perception", "fig5_rare", "fig4_manual"):
+            extra = {"fig3_perception": 2.3, "fig5_rare": 3.0, "fig4_manual": 1.85}[name]
             w0, h0 = figure.get_size_inches(); h1 = h0 + extra
             for a in figure.axes:
                 p = a.get_position()
                 a.set_position([p.x0, (p.y0 * h0 + extra) / h1, p.width, p.height * h0 / h1])
             figure.set_size_inches(w0, h1)
             fr = lambda inch: inch / h1
+
+        if name == "fig3_perception":
+            S = original.S
+            wv = np.load("/tmp/ecg00005.npy")                       # (5000, 12) mV, 500 Hz, band-passed
+            ax = figure.add_axes([0.655, fr(0.42), 0.17, fr(1.62)])
+            order = [["I", "AVR", "V1", "V4"], ["II", "AVL", "V2", "V5"], ["III", "AVF", "V3", "V6"]]
+            names = ["I", "II", "III", "AVR", "AVL", "AVF", "V1", "V2", "V3", "V4", "V5", "V6"]
+            for gx in np.arange(0, 10.01, 0.2):
+                ax.axvline(gx, color="#F2B8B8", lw=0.25, zorder=0)
+            for gy in np.arange(-0.5, 4.51, 0.5):
+                ax.axhline(gy, color="#F2B8B8", lw=0.25, zorder=0)
+            seg = 1250
+            for r, row in enumerate(order):
+                base = 3.6 - r * 1.0
+                for c, lead in enumerate(row):
+                    y = wv[c * seg:(c + 1) * seg, names.index(lead)]
+                    ax.plot(np.arange(seg) / 500 + c * 2.5, y * 0.45 + base, color=S.INK, lw=0.3)
+                    ax.text(c * 2.5 + 0.08, base + 0.32, lead.replace("AV", "aV"), fontsize=3.8, color=S.INK)
+            ax.plot(np.arange(5000) / 500, wv[:, 1] * 0.45 + 0.4, color=S.INK, lw=0.3)
+            ax.set_xlim(0, 10); ax.set_ylim(-0.3, 4.3); ax.set_xticks([]); ax.set_yticks([])
+            for sp in ax.spines.values(): sp.set_color("#E3A1A1"); sp.set_linewidth(0.4)
+            ax.set_title("input to the vision–language model", loc="left", fontsize=5.6, fontweight="normal")
+            original.tag(ax, "d", x=-0.12, y=1.10)
+            B = np.load("/tmp/beat2.npz"); fs = int(B["fs"]); on, off, pr = int(B["on"]), int(B["off"]), float(B["pr"])
+            a0, b0 = on - int(0.30 * fs), off + int(0.36 * fs); beat = B["ii"][a0:b0]
+            tms = (np.arange(len(beat)) - (on - a0)) * 1000 / fs
+            ax2 = figure.add_axes([0.855, fr(0.42), 0.13, fr(1.62)])
+            ax2.plot(tms, beat, color=S.INK, lw=0.8)
+            lo = beat.min() - 0.12
+            for x0, x1, lab, yy in [(-pr, 0, f"PR {pr:.0f} ms", lo), (0, (off - on) * 1000 / fs, f"QRS {(off - on) * 1000 / fs:.0f} ms", lo - 0.14)]:
+                ax2.plot([x0, x1], [yy, yy], color=original.ZL, lw=0.8)
+                ax2.plot([x0, x0], [yy - 0.03, yy + 0.03], color=original.ZL, lw=0.6)
+                ax2.plot([x1, x1], [yy - 0.03, yy + 0.03], color=original.ZL, lw=0.6)
+                ax2.text(x1 + 12, yy, lab, fontsize=4.8, color=original.ZL, va="center")
+            jx = (off - on) * 1000 / fs
+            ax2.scatter([jx], [beat[off - a0]], s=14, facecolor="none", edgecolor=original.ZL, lw=0.6, zorder=4)
+            jy = beat[off - a0]
+            ax2.annotate("J point", xy=(jx, jy), xytext=(jx + 150, jy + 0.55), fontsize=4.8, color=original.ZL,
+                         arrowprops=dict(arrowstyle="-", color=original.ZL, lw=0.5))
+            ax2.set_xlabel("ms from QRS onset", fontsize=5.4); ax2.set_yticks([]); ax2.tick_params(labelsize=5.0)
+            ax2.set_ylim(lo - 0.3, beat.max() + 0.1)
+            for k in ("left", "top", "right"): ax2.spines[k].set_visible(False)
+            ax2.grid(False)
+            ax2.set_title("measured by the rule (lead II median beat)", loc="left", fontsize=5.6, fontweight="normal")
+        if name == "fig4_manual":
+            S = original.S
+            E = np.load("/tmp/sedf_epochs2.npz")
+            rows_ = [("EEG (Fpz–Cz)", 0, S.INK), ("EOG", 1, original.ZL)]
+            cols_ = [("N2", "n2"), ("REM", "rem")]
+            hrow = 0.62
+            for j, (stg, key) in enumerate(cols_):
+                for i, (lab, ch, col) in enumerate(rows_):
+                    ax = figure.add_axes([0.10 + j * 0.45, fr(0.30 + (1 - i) * hrow), 0.40, fr(hrow * 0.88)])
+                    sig = E[key][ch] * 1e6
+                    both = np.concatenate([E["n2"][ch], E["rem"][ch]]) * 1e6
+                    lim = np.percentile(np.abs(both), 99.5) * 1.1
+                    ax.plot(np.arange(len(sig)) / 100, sig, color=col, lw=0.35)
+                    ax.set_ylim(-lim if ch < 2 else -lim, lim); ax.set_xlim(0, 30)
+                    ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
+                    for sp in ax.spines.values(): sp.set_visible(False)
+                    if j == 0:
+                        ax.text(-0.01, 0.5, lab, transform=ax.transAxes, ha="right", va="center", fontsize=5.6, color=col)
+                    if i == 0:
+                        ax.set_title(f"{stg} (reference stage), 30 s", loc="left", fontsize=6.0, fontweight="normal")
+                        if j == 0:
+                            original.tag(ax, "d", x=-0.2, y=1.25)
+                    if i == 1 and j == 1:
+                        ax.plot([25, 30], [-lim * 0.9] * 2, color=S.INK, lw=0.8)
+                        ax.text(27.5, -lim * 0.9 - lim * 0.15, "5 s", ha="center", va="top", fontsize=5.0)
+            figure.text(0.10, fr(0.06), "Example epochs from a Sleep-EDF recording; each row uses one amplitude scale across N2 and REM. "
+                        "Rapid eye movements appear in the EOG, not in the EEG.", fontsize=5.0, color=S.GREY)
         if name == "fig3_perception":
             S = original.S
             for j, (t, metric, lab) in enumerate([("dr", "QWK", "Retinopathy (APTOS)"), ("skin", "macro-F1", "Dermoscopy (HAM10000)")]):
@@ -126,8 +197,8 @@ def main():
                 S.despine(ax)
                 if j == 0:
                     original.tag(ax, "c", x=-0.42, y=1.18)
-                    ax.legend(loc="lower left", bbox_to_anchor=(2.85, 0.15), fontsize=5.4, frameon=False,
-                              title="teacher prompt", title_fontsize=5.4)
+                    ax.legend(loc="upper left", fontsize=5.2, frameon=False,
+                              title="teacher prompt", title_fontsize=5.2)
         if name == "fig5_rare":
             S = original.S; D = original.D
             ax = figure.add_axes([0.10, fr(0.42), 0.30, fr(1.85)])

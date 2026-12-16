@@ -2,7 +2,7 @@
 
 Drawn from primitives only (no generative imagery). Real signals: PTB-XL records 00001 (lead II strip) and 00005
 (lead II median beat) [CC BY 4.0]; example 30-s EEG/EOG epochs from Sleep-EDF SC4001 [ODC-By] (see make_waveforms
-in the repository). Inputs: /tmp/strip.npy, /tmp/beat2.npz, /tmp/sedf_epochs.npz.
+in the repository). Inputs: /tmp/strip.npy, /tmp/beat2.npz, /tmp/sedf_epochs2.npz.
 """
 from __future__ import annotations
 import os, math
@@ -103,7 +103,7 @@ strip = np.load("/tmp/strip.npy")
 B = np.load("/tmp/beat2.npz"); fs = int(B["fs"]); on, off, pr = int(B["on"]), int(B["off"]), float(B["pr"])
 a0, b0 = on - int(0.30 * fs), off + int(0.36 * fs)
 beat = B["ii"][a0:b0]; QON, QOFF, PON = on - a0, off - a0, on - a0 - int(round(pr / 1000 * fs))
-EP = np.load("/tmp/sedf_epochs.npz")
+EP = np.load("/tmp/sedf_epochs2.npz")
 
 els.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="white"/>')
 

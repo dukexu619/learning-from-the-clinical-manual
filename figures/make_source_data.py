@@ -38,7 +38,15 @@ def extract(fig, name):
             if len(xd) == 2 and (xd[0] == xd[1] or yd[0] == yd[1]) and not lab:
                 kind = "reference/error segment"
             else: kind = "line/points"
+            if len(xd) > 600:
+                add(lab, "example waveform (public record; see legend)", "", "", f"{len(xd)} samples not tabulated")
+                continue
             for x, y in zip(xd, yd): add(lab, kind, x, y)
+        for im_ in ax.images:
+            A = np.asarray(im_.get_array())
+            for r_ in range(A.shape[0]):
+                for c_ in range(A.shape[1]):
+                    add("heatmap cell", "heatmap", c_, r_, f"value {float(A[r_, c_]):.4f}")
         for c in ax.collections:
             lab = c.get_label(); lab = "" if lab.startswith("_") else lab
             if isinstance(c, PathCollection):
