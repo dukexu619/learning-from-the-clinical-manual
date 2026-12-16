@@ -40,8 +40,8 @@ python update_figures.py     # Bench4 updates and final versions of Figs. 2–7
 python make_source_data.py   # Source_Data.xlsx
 ```
 
-Fig. 1 (`fig1_svg.py`, requires `cairosvg`) is a schematic; its waveforms are PTB-XL records 00001 (lead II
-strip) and 00005 (lead II median beat), saved as `/tmp/strip.npy` and `/tmp/beat2.npz` before running.
+Fig. 1 is a vector schematic: run `python make_waveforms.py` (downloads PTB-XL records 00001/00005 and one Sleep-EDF
+recording; needs `wfdb`, `mne`) and then `python fig1_overview.py` (needs `cairosvg`).
 
 ## Running the benchmark
 

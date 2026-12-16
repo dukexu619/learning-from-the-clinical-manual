@@ -1,5 +1,6 @@
 """Refresh the affected panels using the original Nature Communications figure styles."""
 import json
+import numpy as np
 import sys
 from pathlib import Path
 
@@ -63,6 +64,38 @@ def main():
             ax.scatter([2.18], [k4], marker="D", s=16, color=original.SUP, zorder=5,
                        label="student given all channels")
             ax.legend(loc="upper left", handlelength=1.5, fontsize=5.0)
+
+        if name == "fig4_manual":
+            S, D = original.S, original.D
+            ax = figure.axes[0]; pos = ax.get_position(); ax.remove()
+            short = ["v1 scope", "+ BBB", "+ axis", "+ Q", "+ T inv.", "+ QTc", "+ voltage", "+ strain", "+ sex/\nage"]
+            cls = ["NORM", "MI", "STTC", "CD", "HYP"]
+            M = np.array([d["pc"] for d in D.DOSE]).T                # classes x steps
+            mac = [d["macro"] for d in D.DOSE]
+            top = figure.add_axes([pos.x0, pos.y0 + pos.height * 0.66, pos.width * 0.86, pos.height * 0.34])
+            top.plot(range(len(mac)), mac, color=original.ZL, lw=1.6, marker="o", ms=3.2)
+            for i, v in enumerate(mac):
+                top.text(i, v + 0.012, f"{v:.2f}", ha="center", va="bottom", fontsize=5.0, color=original.ZL)
+            d0, lo, hi = D.DOSE_CI
+            top.text(1.0, 1.08, f"full manual − v1 scope: +{d0:.3f} [{lo:+.3f}, {hi:+.3f}]", transform=top.transAxes,
+                     ha="right", fontsize=5.6, color=original.ZL)
+            top.set_xlim(-0.5, len(mac) - 0.5); top.set_ylim(0.27, 0.47); top.set_xticks([]); top.set_yticks([0.3, 0.4])
+            top.set_ylabel("macro-F1", fontsize=5.8)
+            top.set_title("criterion groups added cumulatively", loc="left", fontsize=6.3, fontweight="normal")
+            S.despine(top); original.tag(top, "a", x=-0.12, y=1.0)
+            hm = figure.add_axes([pos.x0, pos.y0, pos.width * 0.86, pos.height * 0.60])
+            im = hm.imshow(M, aspect="auto", cmap=S.SEQ, vmin=0, vmax=0.75)
+            for r in range(M.shape[0]):
+                for c in range(M.shape[1]):
+                    hm.text(c, r, f"{M[r, c]:.2f}", ha="center", va="center", fontsize=4.8,
+                            color="white" if M[r, c] > 0.45 else S.INK)
+            hm.set_yticks(range(5)); hm.set_yticklabels(cls, fontsize=5.8)
+            hm.set_xticks(range(len(short))); hm.set_xticklabels(short, fontsize=5.6)
+            for sp in hm.spines.values(): sp.set_visible(False)
+            hm.tick_params(length=0); hm.grid(False)
+            cax = figure.add_axes([pos.x0 + pos.width * 0.88, pos.y0, pos.width * 0.018, pos.height * 0.60])
+            cb = figure.colorbar(im, cax=cax); cb.set_label("class F1", fontsize=5.6); cb.ax.tick_params(labelsize=5.2, length=2)
+            cb.outline.set_visible(False)
         if name in ("fig3_perception", "fig5_rare"):
             extra = 2.3 if name == "fig3_perception" else 3.0
             w0, h0 = figure.get_size_inches(); h1 = h0 + extra
