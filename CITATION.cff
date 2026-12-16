@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "Learning from the clinical manual: perceivable criteria enable label-free medical AI"
+authors:
+  - family-names: Xu
+    given-names: Mengzhu
+    affiliation: Eindhoven University of Technology
+  - family-names: Long
+    given-names: Xi
+    affiliation: Eindhoven University of Technology
+license: MIT
+repository-code: "https://github.com/dukexu619/learning-from-the-clinical-manual"

@@ -1,0 +1,5 @@
+python bench3_ext.py --tag full --modality ecg
+python bench2_run.py --tag full --task sleepmm --arm cnn --kind gold
+python bench2_run.py --tag full --task sleepmm --arm cnn --kind pseudo --teacher mm --loss ce
+python bench2_run.py --tag full --task sleep --arm cnn --kind pseudo --teacher mm --loss ce
+python bench2_run.py --tag full --task sleep --arm po_ft --kind pseudo --teacher mm --loss ce

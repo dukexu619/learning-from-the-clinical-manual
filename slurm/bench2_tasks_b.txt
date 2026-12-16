@@ -1,0 +1,4 @@
+--task dr --arm cnx_512 --kind pseudo --teacher qwen3vl --loss ce
+--task dr --arm cnx_512 --kind pseudo --teacher qwen3vl --loss gce
+--task skin --arm cnx_512 --kind pseudo --teacher qwen3vl --loss ce
+--task skin --arm cnx_512 --kind pseudo --teacher qwen3vl --loss gce

@@ -1,0 +1,16 @@
+numpy
+scipy
+scikit-learn
+pandas
+torch
+torchvision
+transformers
+accelerate
+vllm
+wfdb
+neurokit2
+mne
+Pillow
+matplotlib
+openpyxl
+cairosvg

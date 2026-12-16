@@ -1,0 +1,22 @@
+--task dr --arm r18_224 --kind pseudo --teacher vlm72b --loss ce --no_ours
+--task dr --arm r18_512 --kind pseudo --teacher vlm72b --loss ce --no_ours
+--task dr --arm cnx_512 --kind pseudo --teacher vlm72b --loss ce
+--task dr --arm cnx_512 --kind pseudo --teacher vlm72b --loss gce
+--task dr --arm cnx_512 --kind gold
+--task skin --arm r18_224 --kind pseudo --teacher vlm72b --loss ce --no_ours
+--task skin --arm r18_512 --kind pseudo --teacher vlm72b --loss ce --no_ours
+--task skin --arm cnx_512 --kind pseudo --teacher vlm72b --loss ce
+--task skin --arm cnx_512 --kind pseudo --teacher vlm72b --loss gce
+--task skin --arm cnx_512 --kind gold
+--task ecg --arm cnn --kind pseudo --teacher classical --loss gce
+--task ecg --arm cnn --kind pseudo --teacher v2 --loss ce
+--task ecg --arm cnn --kind pseudo --teacher v2 --loss gce
+--task ecg --arm po_ft --kind pseudo --teacher classical --loss gce
+--task ecg --arm po_ft --kind pseudo --teacher v2 --loss ce
+--task ecg --arm po_ft --kind pseudo --teacher v2 --loss gce
+--task sleep --arm cnn --kind pseudo --teacher classical --loss gce
+--task sleep --arm cnn --kind pseudo --teacher hmm --loss ce
+--task sleep --arm cnn --kind pseudo --teacher hmm --loss gce
+--task sleep --arm po_ft --kind pseudo --teacher classical --loss gce
+--task sleep --arm po_ft --kind pseudo --teacher hmm --loss ce
+--task sleep --arm po_ft --kind pseudo --teacher hmm --loss gce

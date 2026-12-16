@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+figures/figs_nc/
+figures/Source_Data.xlsx
+*.npz
+*.npy
+runs/
+data/

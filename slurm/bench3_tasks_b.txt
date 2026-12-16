@@ -1,0 +1,4 @@
+python bench3_ext.py --tag full --modality dr
+python bench3_ext.py --tag full --modality skin
+python bench2_run.py --tag full --task skin --arm cnx_512 --kind pseudo --teacher qwen3vl --loss ce
+python bench2_run.py --tag full --task skin --arm cnx_512 --kind pseudo --teacher qwen3vl --loss gce
