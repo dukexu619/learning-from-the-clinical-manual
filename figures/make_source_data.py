@@ -9,7 +9,7 @@ import openpyxl
 from openpyxl.styles import Font
 HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE))
 ROWS = {}
-NAMES = {"fig2_main": "Fig. 2", "fig3_perception": "Fig. 3", "fig4_manual": "Fig. 4", "fig5_rare": "Fig. 5", "fig6_external": "Fig. 6"}
+NAMES = {"fig2_main": "Fig. 2", "fig3_perception": "Fig. 3", "fig4_manual": "Fig. 4", "fig5_rare": "Fig. 5", "fig6_external": "Fig. 6", "fig7_interventions": "Fig. 7"}
 def r(v):
     try: return round(float(v), 4)
     except Exception: return v
@@ -69,15 +69,14 @@ def fake_savefig(self, fname, *a, **k):
 Figure.savefig = fake_savefig
 import gen_nc_figs as G
 import update_figures as U
-U.main()                     # fig2, fig4, fig6 with Bench4 updates
-G.fig3(); G.fig5()
+U.main()                     # Figs. 2-7 as published
 wb = openpyxl.Workbook(); ws = wb.active; ws.title = "README"
-ws.append(["Source data for Figs. 2-6 of 'Learning from the clinical manual: perceivable criteria enable label-free medical AI'."])
+ws.append(["Source data for Figs. 2-7 of 'Learning from the clinical manual: perceivable criteria enable label-free medical AI'."])
 ws.append(["Each sheet lists every plotted value, extracted from the figure objects used to render the published panels."])
 ws.append(["x/y are plot coordinates; 'x category'/'y category' give the tick label when an axis is categorical. Fig. 1 is a schematic (no quantitative data)."])
 ws.append(["Underlying per-seed results: results/SUMMARY2.md, results/SUMMARY3.md, results/bench4/summary4.json in the code repository."])
 hdr = ["panel", "axes #", "axes title", "x label", "y label", "series", "element", "x", "x category", "y", "y category", "note"]
-for stem in ["fig2_main", "fig3_perception", "fig4_manual", "fig5_rare", "fig6_external"]:
+for stem in list(NAMES):
     w = wb.create_sheet(NAMES[stem]); w.append(hdr)
     for c in w[1]: c.font = Font(bold=True)
     for row in ROWS.get(stem, []): w.append(row)
