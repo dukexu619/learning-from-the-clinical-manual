@@ -6,3 +6,5 @@ figures/Source_Data.xlsx
 *.npy
 runs/
 data/
+
+figures/
