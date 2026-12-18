@@ -279,7 +279,7 @@ def fig7(results):
         ("How much of the ECG manual is executable", None),
         ("Original criterion scope → full manual", (D.DOSE_CI[0], (D.DOSE_CI[1], D.DOSE_CI[2]), "macro-F1")),
         ("Original rule → full executable rule", (*ci(results["PTB-XL"]["all rule minus all legacy"]), "macro-F1")),
-        ("Signals the AASM manual names", None),
+        ("Eye and muscle signals (sleep)", None),
         ("Sleep teacher + EOG", (*D.within_rule("+ EOG (eye movements)"), "κ")),
         ("Sleep teacher + EOG + chin EMG", (*D.within_rule("+ EOG + chin EMG"), "κ")),
         ("EEG-only student, teacher + EOG", (*ci(sl["eog minus eeg"]), "κ")),

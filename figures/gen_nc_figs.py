@@ -149,8 +149,8 @@ def fig2():
         g = [D.student(task, arm, "gold", "-", "ce", n) for n in Ns]
         o = [D.student(task, arm, "ours", T, "ce", n) for n in Ns]
         zl = D.student(task, arm, "zl", T, "ce", 0)[0]; sup = D.student(task, arm, "gold", "-", "ce", 0)[0]
-        ax.errorbar(Ns, [x[0] for x in g], yerr=[x[1] for x in g], color=SUP, marker="o", ms=3.5, capsize=1.5, label="gold labels only")
-        ax.errorbar(Ns, [x[0] for x in o], yerr=[x[1] for x in o], color=ADD, marker="s", ms=3.5, capsize=1.5, label="manual + gold")
+        ax.errorbar(Ns, [x[0] for x in g], yerr=[x[1] for x in g], color=SUP, marker="o", ms=3.5, capsize=1.5, label="reference labels only")
+        ax.errorbar(Ns, [x[0] for x in o], yerr=[x[1] for x in o], color=ADD, marker="s", ms=3.5, capsize=1.5, label="manual + reference")
         ax.axhline(zl, color=ZL, ls="--", lw=1.1, label="zero-label student")
         ax.axhline(sup, color=SUP, ls=":", lw=1.0, label=f"all labels (n≈{nall:,})")
         ax.set_xscale("log"); ax.set_xticks(Ns); ax.set_xticklabels([str(n) for n in Ns]); ax.minorticks_off()
@@ -273,10 +273,10 @@ def fig4():
     tag(ax, "c", x=-0.38)
     ax = fig.add_subplot(gs[1, 2])
     Ns = [2, 8, 30]
-    for lbl, f, c, m in [("gold only (CNN)", lambda n: D.student("sleep", "cnn", "gold", "-", "ce", n), SUP, "o"),
-                         ("gold only (PhysioOmni)", lambda n: D.student("sleep", "po_ft", "gold", "-", "ce", n), ALT, "^"),
-                         ("EEG-only teacher + gold", lambda n: D.student("sleep", "cnn", "ours", "hmm", "ce", n), S.GOLD, "s"),
-                         ("multichannel teacher + gold", lambda n: D.student("sleep", "cnn", "ours", "mm", "ce", n), ZL, "D")]:
+    for lbl, f, c, m in [("labels only (CNN)", lambda n: D.student("sleep", "cnn", "gold", "-", "ce", n), SUP, "o"),
+                         ("labels only (PhysioOmni)", lambda n: D.student("sleep", "po_ft", "gold", "-", "ce", n), ALT, "^"),
+                         ("EEG-only teacher + labels", lambda n: D.student("sleep", "cnn", "ours", "hmm", "ce", n), S.GOLD, "s"),
+                         ("multichannel teacher + labels", lambda n: D.student("sleep", "cnn", "ours", "mm", "ce", n), ZL, "D")]:
         v = [f(n) for n in Ns]
         ax.errorbar(Ns, [a[0] for a in v], yerr=[a[1] for a in v], color=c, marker=m, ms=3.2, capsize=1.5, label=lbl, lw=1.0)
     ax.set_xscale("log"); ax.set_xticks(Ns); ax.set_xticklabels([str(n) for n in Ns]); ax.minorticks_off()
