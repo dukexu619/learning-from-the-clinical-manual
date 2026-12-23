@@ -1,0 +1,17 @@
+numpy
+scipy
+scikit-learn
+pandas
+pyarrow
+torch
+torchvision
+transformers
+accelerate
+einops
+huggingface_hub
+vllm
+wfdb
+neurokit2==0.2.7
+mne
+Pillow
+matplotlib

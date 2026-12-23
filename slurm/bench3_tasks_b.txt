@@ -1,0 +1,2 @@
+python bench3_ext.py --tag full --modality dr
+python bench3_ext.py --tag full --modality skin
